@@ -1,31 +1,37 @@
 # About me:
-<i><b>Hey I'm Raghul</b></i><br><br>
+<i><b>Hey I'm Raghul 👋</b></i><br><br>
 
 <i>
-
-• Into AI & ML & Data Science<br>
-• Flutter Developer<br>
-• Building real-world apps and experimenting with cool ideas
+• Final-year B.Tech CSBS student (2027), Applied AI / GenAI & Data enthusiast<br>
+• Building LLM apps and data products with Python, SQL & ML<br>
+• Flutter developer on the side
 </i><br><br>
 
 <i>
-Currently exploring the space between creativity + tech 👨🏻‍💻<br>
-Also building projects to learn deeply 📽️ <br>
-Looking for opportunities with good work culture, learning & impact > pay
+Currently focused on making AI projects reliable, not just impressive 🚀<br>
+Learning deeply by building real-world things 💻
 </i><br><br>
 
 <i><b>Open to</b></i><br>
 
 <i>
-• Collaborations<br>
-• Internships<br>
-• Exciting project ideas
+• Full-time roles in AI/ML, GenAI & Data Analytics<br>
+• Internships (with conversion to full-time)<br>
+• Collaborations on real projects
+</i><br><br>
+
+<i><b>Reach me</b></i><br>
+
+<i>
+📍 Coimbatore, India<br>
+📬 sraghulsaravana@gmail.com<br>
+💼 <a href="https://www.linkedin.com/in/raghul-s-3a9b93292">LinkedIn</a>
 </i><br><br>
 
 <i><b>Fun Fact</b></i><br>
 
 <i>
-I play keyboard sometimes when life needs background music
+I play keyboard sometimes when life needs background music 🎹
 </i>
 
 ## 🌐 Socials:
