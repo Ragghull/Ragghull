@@ -61,7 +61,7 @@ const same = (a, b) => a.x === b.x && a.y === b.y;
 function spot() { for (;;) { const p = { x: 1 + Math.floor(Math.random() * (N - 2)), y: 1 + Math.floor(Math.random() * (N - 2)) }, h = snake[0]; if (!snake.some((s) => same(s, p)) && !bugs.some((b) => same(b, p)) && !(food && same(food, p)) && Math.abs(p.x - h.x) + Math.abs(p.y - h.y) > 3) return p; } }
 function reset() { snake = [5, 4, 3].map((x) => ({ x, y: 7 })); prev = snake.map((s) => ({ ...s })); dir = { x: 1, y: 0 }; queue = []; bugs = []; got = 0; food = null; food = spot(); acc = 0; chips(); }
 function chips() { $('chips').innerHTML = SKILLS.map(([n], i) => `<li class="${i < got ? 'got' : ''}">${n}</li>`).join(''); }
-const say = (h) => { $('say').innerHTML = h; };
+const say = (h) => { $('say').innerHTML = `<span>${h}</span>`; };
 function start() { reset(); state = 'play'; $('over').hidden = true; say('Eat <b>Python</b> first. Avoid the bugs and your own tail.'); }
 function end(title, text, won) { state = 'over'; $('t').textContent = title; $('p').textContent = text; $('go').textContent = won ? 'Interview again' : 'Try again'; $('hire').hidden = false; $('over').hidden = false; (won ? $('hire') : $('go')).focus({ preventScroll: true }); }
 function step() {
