@@ -45,6 +45,8 @@ Hiring for one of these? **[Email me](mailto:sraghulsaravana@gmail.com)** or **[
 
 </details>
 
+<p align="center"><a href="https://ragghull.github.io/Ragghull/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/python-dark.svg"><img src="assets/python-light.svg" width="828" alt="Feed the Python: a snake game where a snake in a tie eats my skills. Play now."></picture></a></p>
+
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-kit-dark.svg"><img src="assets/h-kit-light.svg" width="344" alt="Tools of the trade"></picture>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pads-dark.svg"><img src="assets/pads-light.svg" width="100%" alt="Data: Python, SQL, R, Pandas, NumPy, Power BI. Models: TensorFlow, scikit-learn, Matplotlib, Streamlit, FastAPI, Flask. Apps: Flutter, Dart, React, TypeScript, Java, Express. Ship: AWS, Firebase, Vercel, Render, Jenkins, Figma."></picture></p>
