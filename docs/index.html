@@ -3,129 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Mind Reader</title>
-<meta name="description" content="Rock, paper, scissors against a bot that learns how you think. Built by Raghul.">
+<title>Feed the Python</title>
+<meta name="description" content="A snake game where the snake eats Raghul's actual skills.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
 <style>
-:root{--sky:#121a37;--sky2:#3a2c5c;--ground:#070b19;--ink:#f6ead0;--soft:#b9b2c9;--gold:#ffc24d;--jade:#2dd4b0;--coral:#ff7a59;--card:#1b2347;--edge:#46507c;--tin:#c9c3b2;--tin2:#8f8a7d}
-@media (prefers-color-scheme:light){:root{--sky:#f6e8cc;--sky2:#eeb878;--ground:#15303a;--ink:#1d2a30;--soft:#6a5a48;--gold:#d98a12;--jade:#0f8f7e;--coral:#c4482a;--card:#fff8e8;--edge:#d3b98c;--tin:#d8d2c2;--tin2:#9a9486}}
+:root{--sky:#121a37;--sky2:#3a2c5c;--ink:#f6ead0;--soft:#b9b2c9;--gold:#ffc24d;--card:#1b2347;--edge:#46507c;--b1:#10182f;--b2:#141d39;--snake:#2dd4b0;--snake2:#1a9c82;--bug:#ff7a59}
+@media (prefers-color-scheme:light){:root{--sky:#f6e8cc;--sky2:#eeb878;--ink:#1d2a30;--soft:#6a5238;--gold:#e39a1c;--card:#fff8e8;--edge:#d3b98c;--b1:#fdf3dc;--b2:#f7e9ca;--snake:#0f9484;--snake2:#0a6c61;--bug:#c4482a}}
 *{box-sizing:border-box}
-body{margin:0;min-height:100dvh;color:var(--ink);background:linear-gradient(var(--sky),var(--sky2));font:18px/1.45 "Instrument Serif",Georgia,serif;display:flex;flex-direction:column;align-items:center;padding:18px 16px 28px;-webkit-tap-highlight-color:transparent}
-main{width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;gap:14px}
-h1{font-weight:400;font-size:clamp(42px,11vw,64px);line-height:1;margin:6px 0 0;letter-spacing:-.01em;text-align:center;text-wrap:balance}
-.sub{margin:0;color:var(--soft);font-size:20px;text-align:center;text-wrap:balance}
-#say{min-height:2.9em;display:grid;place-items:center;text-align:center;font-style:italic;font-size:23px;line-height:1.25;margin:0;padding:10px 20px;background:var(--card);border:1.5px solid var(--edge);border-radius:16px;width:100%;text-wrap:balance}
-#bot{width:min(210px,48vw);display:block;overflow:visible}
-#eyes{transition:transform .12s ease-out}
-#mouth rect{transform-box:fill-box;transform-origin:center}
-.talk #mouth rect{animation:talk .18s ease-in-out 5 alternate}@keyframes talk{to{transform:scaleY(.3)}}
-.win #head{animation:hop .5s ease-out}@keyframes hop{40%{transform:translateY(-14px)}}
-.lose #head{animation:shake .4s linear}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-#lamp{transition:fill .2s}
-.table{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;width:100%}
-.hand{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:19px;color:var(--soft)}
-.hand svg{width:74px;height:74px}.hand .slot{height:74px}
-.hand.won .slot{filter:drop-shadow(0 0 12px var(--gold))}.hand.lost .slot{opacity:.4}
-.pop .slot{animation:pop .28s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.3)}}
-#score{font-size:48px;line-height:1;white-space:nowrap;font-variant-numeric:lining-nums}
-.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
-button,.back{font:inherit;color:inherit;cursor:pointer}
-.pick button{background:var(--card);border:2px solid var(--edge);border-radius:18px;padding:14px 6px 10px;font-size:25px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s,border-color .12s;touch-action:manipulation}
-.pick button svg{width:58px;height:58px}
-.pick button:hover{border-color:var(--gold);transform:translateY(-3px)}.pick button:active{transform:scale(.95)}
+body{margin:0;min-height:100dvh;color:var(--ink);background:linear-gradient(var(--sky),var(--sky2)) fixed;font:20px/1.35 "Instrument Serif",Georgia,serif;display:flex;justify-content:center;padding:14px 16px 24px}
+main{width:min(100%,520px,calc(100dvh - 285px));min-width:min(100%,330px);display:flex;flex-direction:column;gap:10px}
+h1{font-weight:400;font-size:clamp(38px,9vw,54px);line-height:1;margin:0;text-align:center}
+#say{margin:0;min-height:2.7em;display:grid;place-items:center;text-align:center;font-style:italic;color:var(--soft);text-wrap:balance}
+#say b{color:var(--ink);font-style:normal;font-weight:400}
+.board{position:relative;touch-action:none}
+canvas{display:block;width:100%;aspect-ratio:1;border-radius:16px;border:2px solid var(--edge)}
+.over{position:absolute;inset:0;display:grid;place-items:center;padding:14px;border-radius:16px;background:rgb(8 12 28/.55)}
+.letter{background:#fff8e8;color:#1d2a30;border-radius:8px;padding:20px 22px;max-width:390px;width:100%;box-shadow:0 14px 40px rgb(0 0 0/.4);animation:in .35s cubic-bezier(.2,1.3,.4,1)}@keyframes in{from{transform:translateY(24px) rotate(-3deg);opacity:0}}
+.letter h2{font-weight:400;font-size:32px;line-height:1.05;margin:0 0 8px}.letter p{margin:0 0 14px;font-size:19px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-size:21px;line-height:1.1;border-radius:999px;padding:11px 20px;border:2px solid #1d2a30;background:none;color:#1d2a30;cursor:pointer;text-decoration:none}.btn.main{background:#ffc24d;border-color:#ffc24d}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.meter{width:100%;font-size:19px;color:var(--soft)}.meter div{position:relative;height:12px;border-radius:6px;background:var(--card);border:1.5px solid var(--edge);margin-top:5px;overflow:hidden}
-.meter i{position:absolute;inset:0 auto 0 0;width:0;background:var(--jade);transition:width .4s}
-.meter b{position:absolute;left:33.3%;top:0;bottom:0;width:2px;background:var(--ink)}
-#end{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%}#end p{margin:0;font-size:22px;text-wrap:balance}#end h2{font-weight:400;font-size:40px;line-height:1.05;margin:0}
-#again{background:var(--gold);color:#241700;border:0;border-radius:999px;padding:12px 30px;font-size:24px}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+li{padding:2px 11px;border:1.5px solid var(--edge);border-radius:999px;font-size:17px;color:var(--soft)}li.got{background:var(--gold);border-color:var(--gold);color:#241700}
+.back{color:var(--ink);font-size:18px;text-align:center}
 [hidden]{display:none!important}
-.back{color:var(--ink);font-size:19px;margin-top:4px}
-@media (max-height:760px){#bot{width:130px}h1{font-size:40px}.sub{font-size:18px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i0" viewBox="0 0 64 64"><path d="M12 40 18 18 36 9 54 22 57 42 42 56 21 54Z" fill="#ff7a59"/><path d="M18 18 30 27 36 9M30 27 27 42 12 40M27 42 42 56M30 27 48 34 57 42M48 34 54 22" fill="none" stroke="#7d2c17" stroke-width="2.5" stroke-linejoin="round" opacity=".6"/></symbol>
-  <symbol id="i1" viewBox="0 0 64 64"><path d="M15 7h26l11 11v39H15Z" fill="#f6ead0" stroke="#8a7a58" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 7v11h11" fill="#d9c79c" stroke="#8a7a58" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 29h21M23 38h21M23 47h13" stroke="#8a7a58" stroke-width="3" stroke-linecap="round"/></symbol>
-  <symbol id="i2" viewBox="0 0 64 64"><path d="M20 6 38 40M44 6 26 40" stroke="#2dd4b0" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="29" r="3" fill="#07352d"/><g fill="none" stroke="#ffb627" stroke-width="6"><circle cx="20" cy="48" r="8.5"/><circle cx="44" cy="48" r="8.5"/></g></symbol>
-  <symbol id="i3" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 7" opacity=".6"/></symbol>
-</svg>
 <main>
-  <h1>The Mind Reader</h1>
-  <p class="sub">Rock, paper, scissors. The bot learns your habits as you play. First to 7 wins.</p>
-  <svg id="bot" viewBox="0 0 220 190" aria-hidden="true">
-    <g id="head">
-      <path d="M110 34V14" stroke="var(--tin2)" stroke-width="6"/><circle id="lamp" cx="110" cy="11" r="9" fill="var(--gold)"/>
-      <rect x="14" y="78" width="22" height="46" rx="8" fill="var(--tin2)"/><rect x="184" y="78" width="22" height="46" rx="8" fill="var(--tin2)"/>
-      <rect x="30" y="34" width="160" height="132" rx="28" fill="var(--tin)" stroke="var(--tin2)" stroke-width="4"/>
-      <g fill="var(--tin2)"><circle cx="48" cy="52" r="3.5"/><circle cx="172" cy="52" r="3.5"/><circle cx="48" cy="148" r="3.5"/><circle cx="172" cy="148" r="3.5"/></g>
-      <circle cx="78" cy="86" r="25" fill="#0c2530" stroke="var(--tin2)" stroke-width="5"/><circle cx="142" cy="86" r="25" fill="#0c2530" stroke="var(--tin2)" stroke-width="5"/>
-      <g id="eyes" fill="#2dd4b0"><circle cx="78" cy="86" r="11"/><circle cx="142" cy="86" r="11"/><g fill="#eafff9"><circle cx="82" cy="82" r="3.5"/><circle cx="146" cy="82" r="3.5"/></g></g>
-      <g id="mouth" fill="#0c2530"><rect x="74" y="126" width="9" height="22" rx="3"/><rect x="90" y="126" width="9" height="22" rx="3"/><rect x="106" y="126" width="9" height="22" rx="3"/><rect x="122" y="126" width="9" height="22" rx="3"/><rect x="138" y="126" width="9" height="22" rx="3"/></g>
-    </g>
-  </svg>
+  <h1>Feed the Python</h1>
   <p id="say" aria-live="polite"></p>
-  <div class="table">
-    <div class="hand" id="you"><div class="slot"></div>You</div>
-    <div id="score" aria-label="Score">0 – 0</div>
-    <div class="hand" id="it"><div class="slot"></div>Bot</div>
-  </div>
-  <div class="pick" id="pick">
-    <button data-m="0"><svg aria-hidden="true"><use href="#i0"/></svg>Rock</button>
-    <button data-m="1"><svg aria-hidden="true"><use href="#i1"/></svg>Paper</button>
-    <button data-m="2"><svg aria-hidden="true"><use href="#i2"/></svg>Scissors</button>
-  </div>
-  <div id="end" hidden><h2></h2><p></p><button id="again">Play again</button></div>
-  <div class="meter"><span id="read">How well it reads you</span><div><i></i><b title="Pure luck: 33%"></b></div></div>
+  <div class="board"><canvas id="c" aria-label="Snake game board"></canvas><div class="over" id="over"><div class="letter"><h2 id="t"></h2><p id="p"></p><div class="row"><button class="btn main" id="go"></button><a class="btn" id="hire" href="mailto:sraghulsaravana@gmail.com?subject=The%20snake%20convinced%20me" hidden>Email Raghul</a></div></div></div></div>
+  <ul id="chips" aria-label="Skills collected"></ul>
   <a class="back" href="https://github.com/Ragghull">Back to Raghul’s profile</a>
 </main>
-<script type="module">
-import { Bot, MOVES, beats } from './bot.js';
-const $ = (s) => document.querySelector(s), TARGET = 7;
-let bot = new Bot(), you = 0, it = 0, last = '';
-const any = (a) => { const o = a.filter((x) => x !== last); return (last = o[Math.floor(Math.random() * o.length)]); };
-const icon = (n) => `<svg aria-hidden="true"><use href="#i${n}"/></svg>`;
-const say = (t) => { $('#say').textContent = t; };
-const pulse = (el, ...c) => { el.classList.remove('win', 'lose', 'talk', 'pop'); void el.getBoundingClientRect(); el.classList.add(...c); };
-function draw(r) {
-  $('#score').textContent = `${you} – ${it}`;
-  $('#you .slot').innerHTML = icon(r ? r.you : 3); $('#it .slot').innerHTML = icon(r ? r.bot : 3);
-  const w = r && beats(r.you, r.bot), l = r && beats(r.bot, r.you);
-  for (const [id, a, b] of [['#you', w, l], ['#it', l, w]]) { const e = $(id); e.classList.toggle('won', !!a); e.classList.toggle('lost', !!b); if (r) pulse(e, 'pop'); }
-  const ready = bot.calls >= 3, p = ready ? Math.round((bot.reads / bot.calls) * 100) : 0;
-  $('#read').textContent = ready ? `It guessed your move ${p}% of the time. Pure luck is 33%.` : 'How well it reads you: still studying…';
-  $('.meter i').style.width = p + '%';
+<script>
+const SKILLS = [
+  ['Python', 'Cannibalism, technically. It powers BroSQL, Quickr and NVSI.'],
+  ['SQL', 'Raghul built a bot that roasts bad SQL. HR-approved? Unclear.'],
+  ['PyTorch', 'Used in NVSI to forecast market volatility. The snake forecasts lunch.'],
+  ['React', 'The face of SchemeX. The snake now has better hooks.'],
+  ['Flask', 'Runs the SchemeX backend. Contains no actual liquid.'],
+  ['scikit-learn', 'Quickr uses it to predict how late your biryani is.'],
+  ['FastAPI', 'Serves NVSI’s forecasts. Digested in milliseconds.'],
+  ['Power BI', 'RevScope finds where the profit hides. Finance loves this snake.'],
+  ['Flutter', 'Zleet tracks fuel for whole fleets. The snake runs on skills.'],
+  ['Pandas', 'No bears were harmed. Zupa Retail scores shop locations with it.'],
+  ['TypeScript', 'Spidey Adventures is typed, so the snake is now 40% stricter.'],
+  ['Streamlit', 'BroSQL’s whole interface. Very smooth going down.'],
+];
+const N = 15, $ = (s) => document.getElementById(s), cv = $('c'), g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let snake, dir, queue, food, bugs, got, state = 'ready', prev, acc = 0, lastT = 0, C = {};
+const colours = () => { const s = getComputedStyle(document.documentElement); for (const k of ['b1', 'b2', 'snake', 'snake2', 'gold', 'bug', 'ink', 'card', 'edge']) C[k] = s.getPropertyValue('--' + k).trim(); };
+const same = (a, b) => a.x === b.x && a.y === b.y;
+function spot() { for (;;) { const p = { x: 1 + Math.floor(Math.random() * (N - 2)), y: 1 + Math.floor(Math.random() * (N - 2)) }, h = snake[0]; if (!snake.some((s) => same(s, p)) && !bugs.some((b) => same(b, p)) && !(food && same(food, p)) && Math.abs(p.x - h.x) + Math.abs(p.y - h.y) > 3) return p; } }
+function reset() { snake = [5, 4, 3].map((x) => ({ x, y: 7 })); prev = snake.map((s) => ({ ...s })); dir = { x: 1, y: 0 }; queue = []; bugs = []; got = 0; food = null; food = spot(); acc = 0; chips(); }
+function chips() { $('chips').innerHTML = SKILLS.map(([n], i) => `<li class="${i < got ? 'got' : ''}">${n}</li>`).join(''); }
+const say = (h) => { $('say').innerHTML = h; };
+function start() { reset(); state = 'play'; $('over').hidden = true; say('Eat <b>Python</b> first. Avoid the bugs and your own tail.'); }
+function end(title, text, won) { state = 'over'; $('t').textContent = title; $('p').textContent = text; $('go').textContent = won ? 'Interview again' : 'Try again'; $('hire').hidden = false; $('over').hidden = false; (won ? $('hire') : $('go')).focus({ preventScroll: true }); }
+function step() {
+  if (queue.length) dir = queue.shift();
+  const h = { x: (snake[0].x + dir.x + N) % N, y: (snake[0].y + dir.y + N) % N }, eat = same(h, food);
+  prev = snake.map((s) => ({ ...s }));
+  const left = `The candidate still showed ${got} of ${SKILLS.length} skills. Raghul has all of them.`;
+  if (bugs.some((b) => same(b, h))) return end('You ate a bug.', `It worked on the snake’s machine. ${left}`);
+  if ((eat ? snake : snake.slice(0, -1)).some((s) => same(s, h))) return end('You bit your own tail.', `Classic recursion with no base case. ${left}`);
+  snake.unshift(h); if (eat) prev.push({ ...prev.at(-1) }); else snake.pop();
+  if (!eat) return;
+  say(`<b>${SKILLS[got][0]}.</b> ${SKILLS[got][1]}`); got++; chips();
+  if (got === SKILLS.length) return end('Offer letter (draft)', 'After a rigorous, snake-based interview, the candidate has shown 12 of 12 skills and excellent table manners. Recommended action: hire before another snake does.', true);
+  food = spot(); if (got % 3 === 0) bugs.push(spot());
 }
-function play(m) {
-  if (!$('#end').hidden) return;
-  const r = bot.play(m), w = beats(r.you, r.bot), l = beats(r.bot, r.you), knew = r.guess === m, name = MOVES[m];
-  if (w) you++; if (l) it++;
-  draw(r); pulse($('#bot'), 'talk', ...(l ? ['win'] : w ? ['lose'] : []));
-  $('#lamp').style.fill = l ? 'var(--jade)' : w ? 'var(--coral)' : 'var(--gold)';
-  say(l && knew ? any([`I knew you’d pick ${name}.`, `${name[0].toUpperCase() + name.slice(1)} again? I was counting on it.`, 'You have a pattern. I like patterns.', 'I saw that one coming.'])
-    : l ? any(['Lucky guess. I’ll take it.', 'Honestly? That was chance.', 'I’m still learning you, and I’m winning.'])
-    : w ? any(['Hm. I did not expect that.', 'Interesting. Noted.', 'You’re harder to read than most.', 'Fine. I’m adjusting.'])
-    : any(['Same mind, same move.', 'A draw. Are you reading me?', 'Great minds. One of them is tin.']));
-  if (you === TARGET || it === TARGET) {
-    $('#pick').hidden = true; $('#end').hidden = false;
-    $('#end h2').textContent = you === TARGET ? 'You’re unreadable.' : 'The bot read you.';
-    $('#end p').textContent = bot.habit();
-    say(you === TARGET ? 'Rematch. I remember everything now.' : 'Want to try being someone else?');
-    $('#again').focus({ preventScroll: true });
-  }
+const speed = () => 165 - got * 5;
+function turn(x, y) { if (state !== 'play') return; const l = queue.at(-1) || dir; if ((l.x === x && l.y === y) || (l.x === -x && l.y === -y) || queue.length > 2) return; queue.push({ x, y }); }
+function draw(t) {
+  const r = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth; if (cv.width !== Math.round(w * r)) cv.width = cv.height = Math.round(w * r);
+  const s = (w * r) / N, k = state === 'play' && !still ? Math.min(1, acc / speed()) : 1, mid = (p) => [(p.x + 0.5) * s, (p.y + 0.5) * s];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { g.fillStyle = (x + y) % 2 ? C.b1 : C.b2; g.fillRect(Math.floor(x * s), Math.floor(y * s), s + 1, s + 1); }
+  // bugs
+  for (const b of bugs) { const [x, y] = mid(b), q = still ? 0 : Math.sin(t / 90 + b.x) * s * 0.05; g.strokeStyle = g.fillStyle = C.bug; g.lineWidth = s * 0.08; g.lineCap = 'round'; for (const i of [-1, 0, 1]) { g.beginPath(); g.moveTo(x - s * 0.42, y + i * s * 0.24 + q); g.lineTo(x + s * 0.42, y + i * s * 0.24 - q); g.stroke(); } g.beginPath(); g.ellipse(x, y, s * 0.25, s * 0.33, 0, 0, 7); g.fill(); g.strokeStyle = C.b1; g.beginPath(); g.moveTo(x, y - s * 0.2); g.lineTo(x, y + s * 0.3); g.stroke(); }
+  // snake, drawn segment by segment and sliding between cells
+  const pts = snake.map((p, i) => { const a = prev[i] || p; let dx = p.x - a.x, dy = p.y - a.y; if (Math.abs(dx) > 1) dx = -Math.sign(dx); if (Math.abs(dy) > 1) dy = -Math.sign(dy); return mid({ x: p.x - dx * (1 - k), y: p.y - dy * (1 - k) }); });
+  g.lineCap = 'round';
+  for (let i = pts.length - 1; i > 0; i--) { const [a, b] = [pts[i], pts[i - 1]]; g.strokeStyle = i % 2 ? C.snake : C.snake2; g.lineWidth = s * Math.max(0.42, 0.76 - i * 0.012); g.beginPath(); g.moveTo(...a); if (Math.hypot(a[0] - b[0], a[1] - b[1]) < s * 2) g.lineTo(...b); else g.lineTo(a[0] + 0.1, a[1]); g.stroke(); }
+  const [hx, hy] = pts[0]; g.save(); g.translate(hx, hy); g.rotate(Math.atan2(dir.y, dir.x));
+  if (still || t % 900 < 260) { g.strokeStyle = C.bug; g.lineWidth = s * 0.07; g.beginPath(); g.moveTo(s * 0.4, 0); g.lineTo(s * 0.66, 0); g.lineTo(s * 0.8, -s * 0.1); g.moveTo(s * 0.66, 0); g.lineTo(s * 0.8, s * 0.1); g.stroke(); }
+  g.fillStyle = C.bug; g.beginPath(); g.moveTo(-s * 0.36, 0); g.lineTo(-s * 0.52, -s * 0.17); g.lineTo(-s * 1.15, 0); g.lineTo(-s * 0.52, s * 0.17); g.fill(); // the tie
+  g.fillStyle = C.snake; g.beginPath(); g.ellipse(0, 0, s * 0.5, s * 0.44, 0, 0, 7); g.fill();
+  for (const e of [-1, 1]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(s * 0.14, e * s * 0.21, s * 0.15, 0, 7); g.fill(); g.fillStyle = '#101828'; g.beginPath(); g.arc(s * 0.19, e * s * 0.21, s * 0.075, 0, 7); g.fill(); }
+  g.restore();
+  // the next skill, with its name on a tag
+  if (food) { const [x, y] = mid(food), p = still ? 1 : 1 + Math.sin(t / 220) * 0.1; g.fillStyle = C.gold; g.beginPath(); g.arc(x, y, s * 0.34 * p, 0, 7); g.fill(); g.font = `${Math.round(Math.max(s * 0.58, 15 * r))}px "Instrument Serif", Georgia, serif`; const n = SKILLS[Math.min(got, SKILLS.length - 1)][0], tw = g.measureText(n).width + s * 0.5, th = Math.max(s * 0.8, 21 * r), tx = Math.max(4, Math.min(w * r - tw - 4, x - tw / 2)), ty = food.y > 1 ? y - s * 0.5 - th : y + s * 0.5; g.fillStyle = C.card; g.strokeStyle = C.gold; g.lineWidth = 2; g.beginPath(); g.roundRect(tx, ty, tw, th, th / 2); g.fill(); g.stroke(); g.fillStyle = C.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, tx + tw / 2, ty + th / 2); }
 }
-// A rematch keeps what the bot has learned about you.
-$('#again').onclick = () => { you = it = 0; $('#end').hidden = true; $('#pick').hidden = false; $('#lamp').style.fill = ''; draw(); say('My move is locked in. Yours?'); };
-$('#pick').onclick = (e) => { const b = e.target.closest('button'); if (b) play(Number(b.dataset.m)); };
-addEventListener('keydown', (e) => { const m = 'rps'.indexOf(e.key.toLowerCase()); if (m >= 0 && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) play(m); });
-addEventListener('pointermove', (e) => { const b = $('#bot').getBoundingClientRect(), x = e.clientX - b.x - b.width / 2, y = e.clientY - b.y - b.height / 2, d = Math.hypot(x, y) || 1, k = Math.min(9, d / 18); $('#eyes').style.transform = `translate(${(x / d) * k}px,${(y / d) * k}px)`; });
-draw(); say('I’ve already locked in my move. What’s yours?');
-// Arriving from a README button plays that move straight away.
-const first = MOVES.indexOf(location.hash.slice(1));
-if (first >= 0) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => play(first), 700); }
+function frame(t) { const d = Math.min(100, t - lastT); lastT = t; if (state === 'play') { acc += d; while (state === 'play' && acc >= speed()) { acc -= speed(); step(); } } draw(t); requestAnimationFrame(frame); }
+const KEYS = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
+addEventListener('keydown', (e) => { const k = KEYS[e.key] || KEYS[e.key.toLowerCase()]; if (!k || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); if (state === 'ready') start(); turn(...k); });
+let from = null; const area = document.querySelector('.board');
+area.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; });
+addEventListener('pointermove', (e) => { if (!from) return; const x = e.clientX - from[0], y = e.clientY - from[1]; if (Math.max(Math.abs(x), Math.abs(y)) < 22) return; Math.abs(x) > Math.abs(y) ? turn(Math.sign(x), 0) : turn(0, Math.sign(y)); from = [e.clientX, e.clientY]; });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { from = null; });
+addEventListener('blur', () => { queue = []; });
+$('go').onclick = start; matchMedia('(prefers-color-scheme:light)').addEventListener('change', colours);
+colours(); reset(); say('A snake. In a tie. Eating a résumé.');
+$('t').textContent = 'The interview starts now.'; $('p').textContent = 'Steer with the arrow keys, or swipe on a phone. Collect all 12 of Raghul’s skills and don’t eat the bugs.'; $('go').textContent = 'Start';
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>

@@ -45,66 +45,17 @@ Hiring for one of these? **[Email me](mailto:sraghulsaravana@gmail.com)** or **[
 
 </details>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-doors-dark.svg"><img src="assets/h-doors-light.svg" width="245" alt="Pick a door"></picture>
-
-It's late. A doorway is humming in the middle of your screen, and leaves are blowing out of it. Behind it stand three doors. There are six endings, and one of them is me.
-
-<details>
-<summary><b>The brass door</b></summary>
-<blockquote>
-<p>You step into an archive with no end. A clerk made of brass looks up from its desk. "Ten thousand schemes," it sighs, "and nobody can find theirs."</p>
-<details>
-<summary>Help the clerk</summary>
-<blockquote><p>You teach it to ask people who they are before telling them what exists. For the first time in a century, the queue moves.</p><p><b><a href="https://schemex-app.vercel.app">This world is real. Enter SchemeX</a></b></p></blockquote>
-</details>
-<details>
-<summary>Grab every file and run</summary>
-<blockquote><p>An alarm sounds. Then it starts laughing at you. "You took <i>everything</i>? You only needed two columns."</p><p><b><a href="https://github.com/Ragghull/BroSQL">The alarm is real. Meet BroSQL</a></b></p></blockquote>
-</details>
-</blockquote>
-</details>
-
-<details>
-<summary><b>The glass door</b></summary>
-<blockquote>
-<p>A desert under glass. The dunes are breathing, rising and falling with the price of fear.</p>
-<details>
-<summary>Climb the tallest dune</summary>
-<blockquote><p>From the top you can see tomorrow's dunes, faint but already forming.</p><p><b><a href="https://github.com/Ragghull/NIFTY-Surface-Volatility-Intelligence-">The view is real. Explore NVSI</a></b></p></blockquote>
-</details>
-<details>
-<summary>Follow the tyre tracks</summary>
-<blockquote><p>They end at a silent truck with an empty tank. Nobody was watching the gauge.</p><p><b><a href="https://github.com/Ragghull/Zleet---Fleet-fuel-management-system-">Someone is watching now. Open Zleet</a></b></p></blockquote>
-</details>
-</blockquote>
-</details>
-
-<details>
-<summary><b>The door with no handle</b></summary>
-<blockquote>
-<p>It opens anyway. A city hangs upside down above you, and a single silver thread drifts past your face.</p>
-<details>
-<summary>Pull the thread</summary>
-<blockquote><p>The whole city turns out to be one web: every hero, every villain, every box office record, all connected.</p><p><b><a href="https://spidey-adventures.vercel.app">The web is real. Swing into Spidey Adventures</a></b></p></blockquote>
-</details>
-<details>
-<summary>Knock politely</summary>
-<blockquote><p>A window opens in Coimbatore. Someone in headphones looks up from a keyboard while a cat ignores you both. "Oh good," they say. "You found me."</p><p><b><a href="mailto:sraghulsaravana@gmail.com">You found the secret ending. Say hello</a></b></p></blockquote>
-</details>
-</blockquote>
-</details>
-
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-kit-dark.svg"><img src="assets/h-kit-light.svg" width="339" alt="Tools of the trade"></picture>
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-kit-dark.svg"><img src="assets/h-kit-light.svg" width="344" alt="Tools of the trade"></picture>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pads-dark.svg"><img src="assets/pads-light.svg" width="100%" alt="Data: Python, SQL, R, Pandas, NumPy, Power BI. Models: TensorFlow, scikit-learn, Matplotlib, Streamlit, FastAPI, Flask. Apps: Flutter, Dart, React, TypeScript, Java, Express. Ship: AWS, Firebase, Vercel, Render, Jenkins, Figma."></picture></p>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-year-dark.svg"><img src="assets/h-year-light.svg" width="313" alt="A year of signals"></picture>
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-year-dark.svg"><img src="assets/h-year-light.svg" width="325" alt="A year of signals"></picture>
 
 Every signal is a day I contributed on GitHub. The bigger the signal, the busier the day. It updates itself each morning.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/roll-dark.svg"><img src="assets/roll-light.svg" width="100%" alt="The last year of GitHub contributions, scanned day by day"></picture></p>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-offstage-dark.svg"><img src="assets/h-offstage-light.svg" width="269" alt="Off the clock"></picture>
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-offstage-dark.svg"><img src="assets/h-offstage-light.svg" width="254" alt="Off the clock"></picture>
 
 I play keyboard sometimes, when life needs background music.
 

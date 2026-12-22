@@ -100,25 +100,23 @@ function heading(t, num, str) {
   return svg(Math.ceil(x + width(str, 36, 'S')) + 4, 46, str, '', txt(num, 1, 34, 34, t.gold, 'I') + txt(str, x, 34, 36, t.ink, 'S'));
 }
 
-/* ---------- The Mind Reader: a banner and three opening moves. The game itself is docs/. ---------- */
-const PICKS = {
-  rock: '<path d="M12 40 18 18 36 9 54 22 57 42 42 56 21 54Z" fill="#ff7a59"/><path d="M18 18 30 27 36 9M30 27 27 42 12 40M27 42 42 56M30 27 48 34 57 42M48 34 54 22" fill="none" stroke="#7d2c17" stroke-width="2.5" stroke-linejoin="round" opacity=".6"/>',
-  paper: '<path d="M15 7h26l11 11v39H15Z" fill="#f6ead0" stroke="#8a7a58" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 7v11h11" fill="#d9c79c" stroke="#8a7a58" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 29h21M23 38h21M23 47h13" stroke="#8a7a58" stroke-width="3" stroke-linecap="round"/>',
-  scissors: '<path d="M20 6 38 40M44 6 26 40" stroke="#2dd4b0" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="29" r="3" fill="#07352d"/><g fill="none" stroke="#ffb627" stroke-width="6"><circle cx="20" cy="48" r="8.5"/><circle cx="44" cy="48" r="8.5"/></g>',
-};
-function mind(t) {
-  const tin = '#cbc5b4', rim = '#8f8a7d', T = 9;
-  const css = `@keyframes e{0%,18%{transform:none}22%,45%{transform:translateX(9px)}50%,70%{transform:translate(6px,7px)}76%,100%{transform:none}}.e{animation:e ${T}s ease-in-out infinite}@keyframes b{0%,46%,50%,100%{transform:scaleY(0)}48%{transform:scaleY(1)}}.b{transform-origin:0 58px;animation:b 4.5s linear infinite}@keyframes l{50%{opacity:.25}}.l{animation:l 1.5s ease-in-out infinite}@keyframes h{50%{transform:translateY(-4px)}}.h{animation:h 4s ease-in-out infinite}` +
-    `@keyframes q{0%{opacity:1}30%{opacity:1}33.3%,100%{opacity:0}}@keyframes q1{0%{opacity:0}3%,30%{opacity:1}33.3%,100%{opacity:0}}.q{opacity:0;animation:q1 ${T}s infinite}`;
-  let b = `<rect x="1" y="1" width="826" height="222" rx="14" fill="${t.panel}" stroke="${t.line}" stroke-width="1.5"/>`;
-  b += `<g transform="translate(24 20)"><g class="h"><path d="M110 34V14" stroke="${rim}" stroke-width="6"/><circle class="l" cx="110" cy="11" r="9" fill="${t.gold}"/><rect x="14" y="78" width="22" height="46" rx="8" fill="${rim}"/><rect x="184" y="78" width="22" height="46" rx="8" fill="${rim}"/><rect x="30" y="34" width="160" height="132" rx="28" fill="${tin}" stroke="${rim}" stroke-width="4"/><circle cx="78" cy="86" r="25" fill="#0c2530" stroke="${rim}" stroke-width="5"/><circle cx="142" cy="86" r="25" fill="#0c2530" stroke="${rim}" stroke-width="5"/><g class="e" fill="#2dd4b0"><circle cx="78" cy="86" r="11"/><circle cx="142" cy="86" r="11"/><g fill="#eafff9"><circle cx="82" cy="82" r="3.5"/><circle cx="146" cy="82" r="3.5"/></g></g><path class="b" d="M53 58h50v56H53zM117 58h50v56h-50z" fill="${tin}"/>` + [74, 90, 106, 122, 138].map((x) => `<rect x="${x}" y="126" width="9" height="22" rx="3" fill="#0c2530"/>`).join('') + '</g></g>';
-  b += txt('The Mind Reader', 262, 72, 52, t.ink, 'S') + txt('Rock, paper, scissors against my bot.', 264, 110, 24, t.soft) + txt('It learns your habits, then predicts your next move.', 264, 139, 24, t.soft);
-  ['Pick a move. I’ve already locked mine.', 'You’re going to pick rock, aren’t you?', 'Everyone has a pattern. What’s yours?'].forEach((q, i) => { b += txt(q, 264, 190, 27, t.gold, 'I', 0, i ? `class="q move" style="animation-delay:${f(i * T / 3 - (0))}s"` : `class="q" style="animation-name:q;opacity:1"`); });
-  return svg(828, 224, 'The Mind Reader: rock, paper, scissors against a bot that learns your habits and predicts your next move', css, b);
-}
-function pick(t, name, i) {
-  const css = `@keyframes w{0%,14%,100%{transform:none}5%{transform:rotate(-9deg) scale(1.1)}10%{transform:rotate(7deg)}}.w{transform-origin:32px 32px;animation:w 6s ease-in-out ${f(i * 0.35 - 6)}s infinite}`;
-  return svg(270, 92, `Play ${name}`, css, `<rect x="1.5" y="1.5" width="267" height="89" rx="16" fill="${t.panel}" stroke="${t.gold}" stroke-width="2.5"/><g transform="translate(${i === 2 ? 30 : 46} 14)"><g class="w">${PICKS[name]}</g></g>` + txt(name[0].toUpperCase() + name.slice(1), i === 2 ? 112 : 128, 57, 35, t.ink, 'S'));
+/* ---------- Feed the Python: a self-playing snake that links to the real game in docs/ ---------- */
+function python(t) {
+  const T = 12, LEN = 0.27, P = [[470, 44], [610, 44], [610, 92], [690, 92], [690, 44], [790, 44], [790, 180], [650, 180], [650, 138], [560, 138], [560, 180], [470, 180], [470, 44]];
+  const d = 'M' + P.map((p) => p.join(' ')).join('L') + 'Z', seg = P.slice(1).map((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1])), total = seg.reduce((a, b) => a + b);
+  const at = (q) => { let r = ((q + 1) % 1) * total, i = 0; while (r > seg[i]) r -= seg[i++]; const k = r / seg[i]; return [f(P[i][0] + (P[i + 1][0] - P[i][0]) * k), f(P[i][1] + (P[i + 1][1] - P[i][1]) * k)]; };
+  let css = `@keyframes s{to{stroke-dashoffset:-1}}.s{stroke-dasharray:${LEN} ${1 - LEN};animation:s ${T}s linear infinite}.z{stroke-dasharray:.012 .018 .012 .018 .012 .018 .012 .018 .012 .018 .012 .018 .012 .018 .012 ${f(1 - 0.222)}}`, foods = '';
+  [['SQL', 0.06], ['React', 0.21], ['Python', 0.57], ['PyTorch', 0.713], ['Flutter', 0.9]].forEach(([n, q], i) => {
+    const [x, y] = at(q), eaten = (q - LEN + 1) % 1, w = width(n, 21, 'S') + 22, a = f(eaten * 100), z = f(((eaten + 0.45) % 1) * 100), [lo, hi, v] = a < z ? [a, z, 0] : [z, a, 1];
+    css += `@keyframes f${i}{0%,${f(Math.max(0, lo - 0.3))}%{opacity:${1 - v}}${lo}%,${f(hi - 0.3)}%{opacity:${v}}${hi}%,100%{opacity:${1 - v}}}.f${i}{animation:f${i} ${T}s linear infinite}`;
+    foods += `<g class="f${i}"><rect x="${f(x - w / 2)}" y="${y - 15}" width="${f(w)}" height="30" rx="15" fill="${t.gold}"/>${txt(n, x, y + 7, 21, '#241700', 'S', 0.5)}</g>`;
+  });
+  const head = `<path d="M17 0h12l6-5m-6 5l6 5" stroke="${t.coral}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-13 0l-8-7-24 7 24 7z" fill="${t.coral}"/><ellipse rx="20" ry="17" fill="${t.jade}"/><circle cx="6" cy="-8" r="6" fill="#fff"/><circle cx="6" cy="8" r="6" fill="#fff"/><circle cx="8" cy="-8" r="3" fill="#101828"/><circle cx="8" cy="8" r="3" fill="#101828"/>`;
+  const b = `<rect x="1" y="1" width="826" height="222" rx="14" fill="${t.panel}" stroke="${t.line}" stroke-width="1.5"/>` + txt('Feed the Python', 28, 68, 50, t.ink, 'S') + txt('A snake in a tie. It eats my skills.', 30, 104, 24, t.soft) + txt('Finish it and you’ve read my CV.', 30, 133, 24, t.soft) +
+    `<rect x="28" y="158" width="150" height="44" rx="22" fill="${t.gold}"/>` + txt('Play now', 103, 188, 26, '#241700', 'S', 0.5) + foods +
+    `<path class="s" pathLength="1" d="${d}" fill="none" stroke="${t.jade}" stroke-width="26" stroke-linejoin="round"/><path class="s z" pathLength="1" d="${d}" fill="none" stroke="#04382f" stroke-opacity=".28" stroke-width="26" stroke-linejoin="round"/>` +
+    `<g class="move">${head}<animateMotion dur="${T}s" repeatCount="indefinite" rotate="auto" calcMode="linear" keyPoints="${LEN};1;0;${LEN}" keyTimes="0;${1 - LEN};${1 - LEN};1" path="${d}"/></g><g class="still" transform="translate(${at(LEN).join(' ')})">${head}</g>`;
+  return svg(828, 224, 'Feed the Python: a snake game where a snake in a tie eats Raghul’s skills. Play now.', css, b);
 }
 
 /* ---------- A year of contributions as signals on a scope ---------- */
@@ -267,10 +265,9 @@ function portfolio(t) {
 const days = JSON.parse(readFileSync('data/contributions.json', 'utf8'));
 mkdirSync('assets', { recursive: true });
 for (const [name, t] of Object.entries(THEMES)) {
-  const out = { hero: hero(t, name), intro: intro(t), mind: mind(t), roll: roll(t, days), pads: pads(t), brosql: brosql(t), nvsi: nvsi(t), spidey: spidey(t), schemex: schemex(t), zupa: zupa(t), quickr: quickr(t), revscope: revscope(t), zleet: zleet(t), portfolio: portfolio(t) };
-  Object.keys(PICKS).forEach((n, i) => { out[`pick-${n}`] = pick(t, n, i); });
-  Object.entries({ work: 'Open to work', worlds: 'Worlds I’ve built', doors: 'Pick a door', kit: 'Tools of the trade', year: 'A year of signals', offstage: 'Off the clock' })
-    .forEach(([k, s], i) => { out[`h-${k}`] = heading(t, ['I.', 'II.', 'III.', 'IV.', 'V.', 'VI.'][i], s); });
+  const out = { hero: hero(t, name), intro: intro(t), python: python(t), roll: roll(t, days), pads: pads(t), brosql: brosql(t), nvsi: nvsi(t), spidey: spidey(t), schemex: schemex(t), zupa: zupa(t), quickr: quickr(t), revscope: revscope(t), zleet: zleet(t), portfolio: portfolio(t) };
+  Object.entries({ work: 'Open to work', worlds: 'Worlds I’ve built', kit: 'Tools of the trade', year: 'A year of signals', offstage: 'Off the clock' })
+    .forEach(([k, s], i) => { out[`h-${k}`] = heading(t, ['I.', 'II.', 'III.', 'IV.', 'V.'][i], s); });
   for (const [k, v] of Object.entries(out)) writeFileSync(`assets/${k}-${name}.svg`, v);
 }
 console.log('Rendered', Object.keys(THEMES).join(' + '));
