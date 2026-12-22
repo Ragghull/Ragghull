@@ -1,12 +1,11 @@
 // Draws every SVG in assets/. No dependencies: node studio/render.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { winner, ROWS } from './game.mjs';
 
 const THEMES = {
   dark:  { ink: '#e6edf3', soft: '#9aa6b2', line: '#4b5563', faint: '#8b949e', gold: '#ffb627', jade: '#2dd4b0', coral: '#ff7a59',
-           white: '#ece8df', whiteEdge: '#6b7280', black: '#2b313b', blackEdge: '#6b7280', onGold: '#241700', panel: '#8b949e14', slab: '#2f3743' },
+           white: '#ece8df', whiteEdge: '#6b7280', black: '#2b313b', blackEdge: '#6b7280', onGold: '#241700', panel: '#8b949e14' },
   light: { ink: '#1f2328', soft: '#57606a', line: '#c4ccd4', faint: '#8c959f', gold: '#f29a0c', jade: '#0f9484', coral: '#e2502e',
-           white: '#ffffff', whiteEdge: '#3b434c', black: '#1f2328', blackEdge: '#1f2328', onGold: '#241700', panel: '#8c959f12', slab: '#263445' },
+           white: '#ffffff', whiteEdge: '#3b434c', black: '#1f2328', blackEdge: '#1f2328', onGold: '#241700', panel: '#8c959f12' },
 };
 const SANS = `ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif`;
 const MONO = `ui-monospace,SFMono-Regular,Menlo,Consolas,monospace`;
@@ -101,37 +100,25 @@ function heading(t, num, str) {
   return svg(Math.ceil(x + width(str, 36, 'S')) + 4, 46, str, '', txt(num, 1, 34, 34, t.gold, 'I') + txt(str, x, 34, 36, t.ink, 'S'));
 }
 
-/* ---------- Beat my bot: seven clickable columns that sit edge to edge, and a scoreboard ---------- */
-const CELL = 38, HEAD = 24;
-function column(t, g, c) {
-  const H = HEAD + ROWS * CELL, y = (r) => HEAD + (ROWS - 1 - r) * CELL + CELL / 2, win = winner(g.board);
-  let css = `@keyframes a{0%,16%,100%{transform:none}6%{transform:translateY(5px)}}.a{animation:a 5s ease-in-out ${f(c * 0.14)}s infinite}`, discs = '', rings = false, holes = '';
-  const lastV = g.last && g.last.col === c, lastB = g.last && g.last.reply === c;
-  [...g.board[c]].forEach((who, r) => {
-    const top = g.board[c].length - 1;
-    const fresh = (who === 'b' && lastB && r === top) ? 0.9 : (who === 'v' && lastV && r === top - (lastB ? 1 : 0)) ? 0.1 : 0;
-    if (fresh) css += `@keyframes d${r}{0%{transform:translateY(-${y(r) + 20}px);animation-timing-function:cubic-bezier(.5,0,.9,.6)}7%{transform:none;animation-timing-function:ease-out}9%{transform:translateY(-9px);animation-timing-function:ease-in}11%,100%{transform:none}}.d${r}{animation:d${r} 9s ${f(fresh - 6)}s infinite both}`;
-    const won = win?.cells.some(([x, q]) => x === c && q === r);
-    if (won) rings = true;
-    discs += `<g${fresh ? ` class="d${r}"` : ''}><circle cx="19" cy="${y(r)}" r="16" fill="${who === 'v' ? t.gold : t.jade}"/>${won ? '' : who === 'v' ? `<path d="M5 ${y(r) - 4}q14 6 28 0M4 ${y(r) + 4}q15 6 30 0" stroke="#7a3d00" stroke-opacity=".35" stroke-width="2.5" fill="none"/>` : `<g fill="#00352c" fill-opacity=".3"><circle cx="14" cy="${y(r) - 4}" r="4"/><circle cx="24" cy="${y(r) + 3}" r="3"/><circle cx="15" cy="${y(r) + 7}" r="2"/></g>`}${won ? `<circle class="r" cx="19" cy="${y(r)}" r="9" fill="none" stroke="#fff" stroke-width="3"/>` : ''}</g>`;
-  });
-  if (rings) css += '@keyframes r{50%{opacity:.15}}.r{animation:r 1.4s ease-in-out infinite}';
-  for (let r = 0; r < ROWS; r++) holes += `M5 ${y(r)}a14 14 0 1 0 28 0a14 14 0 1 0-28 0z`;
-  const slab = `M10 ${HEAD}h18a9 9 0 0 1 9 9V${H - 9}a9 9 0 0 1-9 9H10a9 9 0 0 1-9-9V${HEAD + 9}a9 9 0 0 1 9-9z`; // separate rails, so no seams show between images
-  const open = g.result || g.board[c].length < ROWS;
-  return svg(CELL, H, `Drop in column ${c + 1}`, css,
-    `<clipPath id="q"><path d="M0 ${HEAD}h38V${H}H0z"/></clipPath>` + (open ? `<path class="a" d="M12 5l7 8 7-8" fill="none" stroke="${t.gold}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>` : '') +
-    `<g clip-path="url(#q)">${discs}</g><path fill-rule="evenodd" d="${slab}${holes}" fill="${t.slab}"/>`);
+/* ---------- The Mind Reader: a banner and three opening moves. The game itself is docs/. ---------- */
+const PICKS = {
+  rock: '<path d="M12 40 18 18 36 9 54 22 57 42 42 56 21 54Z" fill="#ff7a59"/><path d="M18 18 30 27 36 9M30 27 27 42 12 40M27 42 42 56M30 27 48 34 57 42M48 34 54 22" fill="none" stroke="#7d2c17" stroke-width="2.5" stroke-linejoin="round" opacity=".6"/>',
+  paper: '<path d="M15 7h26l11 11v39H15Z" fill="#f6ead0" stroke="#8a7a58" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 7v11h11" fill="#d9c79c" stroke="#8a7a58" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 29h21M23 38h21M23 47h13" stroke="#8a7a58" stroke-width="3" stroke-linecap="round"/>',
+  scissors: '<path d="M20 6 38 40M44 6 26 40" stroke="#2dd4b0" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="29" r="3" fill="#07352d"/><g fill="none" stroke="#ffb627" stroke-width="6"><circle cx="20" cy="48" r="8.5"/><circle cx="44" cy="48" r="8.5"/></g>',
+};
+function mind(t) {
+  const tin = '#cbc5b4', rim = '#8f8a7d', T = 9;
+  const css = `@keyframes e{0%,18%{transform:none}22%,45%{transform:translateX(9px)}50%,70%{transform:translate(6px,7px)}76%,100%{transform:none}}.e{animation:e ${T}s ease-in-out infinite}@keyframes b{0%,46%,50%,100%{transform:scaleY(0)}48%{transform:scaleY(1)}}.b{transform-origin:0 58px;animation:b 4.5s linear infinite}@keyframes l{50%{opacity:.25}}.l{animation:l 1.5s ease-in-out infinite}@keyframes h{50%{transform:translateY(-4px)}}.h{animation:h 4s ease-in-out infinite}` +
+    `@keyframes q{0%{opacity:1}30%{opacity:1}33.3%,100%{opacity:0}}@keyframes q1{0%{opacity:0}3%,30%{opacity:1}33.3%,100%{opacity:0}}.q{opacity:0;animation:q1 ${T}s infinite}`;
+  let b = `<rect x="1" y="1" width="826" height="222" rx="14" fill="${t.panel}" stroke="${t.line}" stroke-width="1.5"/>`;
+  b += `<g transform="translate(24 20)"><g class="h"><path d="M110 34V14" stroke="${rim}" stroke-width="6"/><circle class="l" cx="110" cy="11" r="9" fill="${t.gold}"/><rect x="14" y="78" width="22" height="46" rx="8" fill="${rim}"/><rect x="184" y="78" width="22" height="46" rx="8" fill="${rim}"/><rect x="30" y="34" width="160" height="132" rx="28" fill="${tin}" stroke="${rim}" stroke-width="4"/><circle cx="78" cy="86" r="25" fill="#0c2530" stroke="${rim}" stroke-width="5"/><circle cx="142" cy="86" r="25" fill="#0c2530" stroke="${rim}" stroke-width="5"/><g class="e" fill="#2dd4b0"><circle cx="78" cy="86" r="11"/><circle cx="142" cy="86" r="11"/><g fill="#eafff9"><circle cx="82" cy="82" r="3.5"/><circle cx="146" cy="82" r="3.5"/></g></g><path class="b" d="M53 58h50v56H53zM117 58h50v56h-50z" fill="${tin}"/>` + [74, 90, 106, 122, 138].map((x) => `<rect x="${x}" y="126" width="9" height="22" rx="3" fill="#0c2530"/>`).join('') + '</g></g>';
+  b += txt('The Mind Reader', 262, 72, 52, t.ink, 'S') + txt('Rock, paper, scissors against my bot.', 264, 110, 24, t.soft) + txt('It learns your habits, then predicts your next move.', 264, 139, 24, t.soft);
+  ['Pick a move. I’ve already locked mine.', 'You’re going to pick rock, aren’t you?', 'Everyone has a pattern. What’s yours?'].forEach((q, i) => { b += txt(q, 264, 190, 27, t.gold, 'I', 0, i ? `class="q move" style="animation-delay:${f(i * T / 3 - (0))}s"` : `class="q" style="animation-name:q;opacity:1"`); });
+  return svg(828, 224, 'The Mind Reader: rock, paper, scissors against a bot that learns your habits and predicts your next move', css, b);
 }
-function board(t, g) {
-  const x = 22, L = g.last;
-  const status = g.result === 'v' ? `@${L.by} beat the bot! Your move starts a new game.` : g.result === 'b' ? 'The bot took that one. Your move starts a rematch.' : g.result === 'draw' ? 'A draw. Your move starts a new game.'
-    : L ? `@${L.by} played ${L.col + 1}, the bot answered ${L.reply + 1}. Your move.` : 'The board is empty. You go first.';
-  const size = Math.min(21, (21 * 510) / width(status, 21, 'I'));
-  const b = txt('Beat my bot', x, 58, 46, t.ink, 'S') + txt('Everyone who visits plays gold. Get four in a row to win.', x, 92, 20.5, t.soft) + txt('Click a column, then submit the issue it opens.', x, 119, 20.5, t.soft) +
-    [['Visitors', g.score.v, t.gold], ['Bot', g.score.b, t.jade]].map(([n, v, c], i) => `<circle cx="${x + 11 + i * 180}" cy="173" r="11" fill="${c}"/>` + txt(String(v), x + 32 + i * 180, 187, 42, t.ink, 'S') + txt(n, x + 42 + i * 180 + width(String(v), 42, 'S'), 187, 21, t.soft)).join('') +
-    txt(status, x, 234, size, t.ink, 'I');
-  return svg(540, HEAD + ROWS * CELL, `Beat my bot at Connect Four. Visitors ${g.score.v}, bot ${g.score.b}. ${status}`, '', b);
+function pick(t, name, i) {
+  const css = `@keyframes w{0%,14%,100%{transform:none}5%{transform:rotate(-9deg) scale(1.1)}10%{transform:rotate(7deg)}}.w{transform-origin:32px 32px;animation:w 6s ease-in-out ${f(i * 0.35 - 6)}s infinite}`;
+  return svg(270, 92, `Play ${name}`, css, `<rect x="1.5" y="1.5" width="267" height="89" rx="16" fill="${t.panel}" stroke="${t.gold}" stroke-width="2.5"/><g transform="translate(${i === 2 ? 30 : 46} 14)"><g class="w">${PICKS[name]}</g></g>` + txt(name[0].toUpperCase() + name.slice(1), i === 2 ? 112 : 128, 57, 35, t.ink, 'S'));
 }
 
 /* ---------- A year of contributions as signals on a scope ---------- */
@@ -277,12 +264,11 @@ function portfolio(t) {
     `<g class="w"><path d="M205-30v62" stroke="${t.coral}" stroke-width="9"/><rect x="155" y="30" width="100" height="122" rx="10" fill="${t.white}" stroke="${t.whiteEdge}"/><rect x="190" y="36" width="30" height="6" rx="3" fill="${t.faint}"/><rect x="180" y="50" width="50" height="48" rx="6" fill="${t.jade}"/><circle cx="205" cy="68" r="9" fill="#231a1c"/><path d="M188 98c0-22 34-22 34 0z" fill="#231a1c"/>${txt('Raghul', 205, 120, 20, '#1f2328', 'S', 0.5)}<path d="M172 134h66" stroke="#1f2328" stroke-width="9" stroke-dasharray="2 3 4 2 1 3"/></g>`);
 }
 
-const game = JSON.parse(readFileSync('data/game.json', 'utf8'));
 const days = JSON.parse(readFileSync('data/contributions.json', 'utf8'));
 mkdirSync('assets', { recursive: true });
 for (const [name, t] of Object.entries(THEMES)) {
-  const out = { hero: hero(t, name), intro: intro(t), board: board(t, game), roll: roll(t, days), pads: pads(t), brosql: brosql(t), nvsi: nvsi(t), spidey: spidey(t), schemex: schemex(t), zupa: zupa(t), quickr: quickr(t), revscope: revscope(t), zleet: zleet(t), portfolio: portfolio(t) };
-  for (let c = 0; c < 7; c++) out[`col-${c + 1}`] = column(t, game, c);
+  const out = { hero: hero(t, name), intro: intro(t), mind: mind(t), roll: roll(t, days), pads: pads(t), brosql: brosql(t), nvsi: nvsi(t), spidey: spidey(t), schemex: schemex(t), zupa: zupa(t), quickr: quickr(t), revscope: revscope(t), zleet: zleet(t), portfolio: portfolio(t) };
+  Object.keys(PICKS).forEach((n, i) => { out[`pick-${n}`] = pick(t, n, i); });
   Object.entries({ work: 'Open to work', worlds: 'Worlds I’ve built', doors: 'Pick a door', kit: 'Tools of the trade', year: 'A year of signals', offstage: 'Off the clock' })
     .forEach(([k, s], i) => { out[`h-${k}`] = heading(t, ['I.', 'II.', 'III.', 'IV.', 'V.', 'VI.'][i], s); });
   for (const [k, v] of Object.entries(out)) writeFileSync(`assets/${k}-${name}.svg`, v);

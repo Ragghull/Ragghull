@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mind Reader</title>
+<meta name="description" content="Rock, paper, scissors against a bot that learns how you think. Built by Raghul.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+:root{--sky:#121a37;--sky2:#3a2c5c;--ground:#070b19;--ink:#f6ead0;--soft:#b9b2c9;--gold:#ffc24d;--jade:#2dd4b0;--coral:#ff7a59;--card:#1b2347;--edge:#46507c;--tin:#c9c3b2;--tin2:#8f8a7d}
+@media (prefers-color-scheme:light){:root{--sky:#f6e8cc;--sky2:#eeb878;--ground:#15303a;--ink:#1d2a30;--soft:#6a5a48;--gold:#d98a12;--jade:#0f8f7e;--coral:#c4482a;--card:#fff8e8;--edge:#d3b98c;--tin:#d8d2c2;--tin2:#9a9486}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;color:var(--ink);background:linear-gradient(var(--sky),var(--sky2));font:18px/1.45 "Instrument Serif",Georgia,serif;display:flex;flex-direction:column;align-items:center;padding:18px 16px 28px;-webkit-tap-highlight-color:transparent}
+main{width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;gap:14px}
+h1{font-weight:400;font-size:clamp(42px,11vw,64px);line-height:1;margin:6px 0 0;letter-spacing:-.01em;text-align:center;text-wrap:balance}
+.sub{margin:0;color:var(--soft);font-size:20px;text-align:center;text-wrap:balance}
+#say{min-height:2.9em;display:grid;place-items:center;text-align:center;font-style:italic;font-size:23px;line-height:1.25;margin:0;padding:10px 20px;background:var(--card);border:1.5px solid var(--edge);border-radius:16px;width:100%;text-wrap:balance}
+#bot{width:min(210px,48vw);display:block;overflow:visible}
+#eyes{transition:transform .12s ease-out}
+#mouth rect{transform-box:fill-box;transform-origin:center}
+.talk #mouth rect{animation:talk .18s ease-in-out 5 alternate}@keyframes talk{to{transform:scaleY(.3)}}
+.win #head{animation:hop .5s ease-out}@keyframes hop{40%{transform:translateY(-14px)}}
+.lose #head{animation:shake .4s linear}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#lamp{transition:fill .2s}
+.table{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;width:100%}
+.hand{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:19px;color:var(--soft)}
+.hand svg{width:74px;height:74px}.hand .slot{height:74px}
+.hand.won .slot{filter:drop-shadow(0 0 12px var(--gold))}.hand.lost .slot{opacity:.4}
+.pop .slot{animation:pop .28s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.3)}}
+#score{font-size:48px;line-height:1;white-space:nowrap;font-variant-numeric:lining-nums}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+button,.back{font:inherit;color:inherit;cursor:pointer}
+.pick button{background:var(--card);border:2px solid var(--edge);border-radius:18px;padding:14px 6px 10px;font-size:25px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s,border-color .12s;touch-action:manipulation}
+.pick button svg{width:58px;height:58px}
+.pick button:hover{border-color:var(--gold);transform:translateY(-3px)}.pick button:active{transform:scale(.95)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.meter{width:100%;font-size:19px;color:var(--soft)}.meter div{position:relative;height:12px;border-radius:6px;background:var(--card);border:1.5px solid var(--edge);margin-top:5px;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;background:var(--jade);transition:width .4s}
+.meter b{position:absolute;left:33.3%;top:0;bottom:0;width:2px;background:var(--ink)}
+#end{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%}#end p{margin:0;font-size:22px;text-wrap:balance}#end h2{font-weight:400;font-size:40px;line-height:1.05;margin:0}
+#again{background:var(--gold);color:#241700;border:0;border-radius:999px;padding:12px 30px;font-size:24px}
+[hidden]{display:none!important}
+.back{color:var(--ink);font-size:19px;margin-top:4px}
+@media (max-height:760px){#bot{width:130px}h1{font-size:40px}.sub{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i0" viewBox="0 0 64 64"><path d="M12 40 18 18 36 9 54 22 57 42 42 56 21 54Z" fill="#ff7a59"/><path d="M18 18 30 27 36 9M30 27 27 42 12 40M27 42 42 56M30 27 48 34 57 42M48 34 54 22" fill="none" stroke="#7d2c17" stroke-width="2.5" stroke-linejoin="round" opacity=".6"/></symbol>
+  <symbol id="i1" viewBox="0 0 64 64"><path d="M15 7h26l11 11v39H15Z" fill="#f6ead0" stroke="#8a7a58" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 7v11h11" fill="#d9c79c" stroke="#8a7a58" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 29h21M23 38h21M23 47h13" stroke="#8a7a58" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i2" viewBox="0 0 64 64"><path d="M20 6 38 40M44 6 26 40" stroke="#2dd4b0" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="29" r="3" fill="#07352d"/><g fill="none" stroke="#ffb627" stroke-width="6"><circle cx="20" cy="48" r="8.5"/><circle cx="44" cy="48" r="8.5"/></g></symbol>
+  <symbol id="i3" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 7" opacity=".6"/></symbol>
+</svg>
+<main>
+  <h1>The Mind Reader</h1>
+  <p class="sub">Rock, paper, scissors. The bot learns your habits as you play. First to 7 wins.</p>
+  <svg id="bot" viewBox="0 0 220 190" aria-hidden="true">
+    <g id="head">
+      <path d="M110 34V14" stroke="var(--tin2)" stroke-width="6"/><circle id="lamp" cx="110" cy="11" r="9" fill="var(--gold)"/>
+      <rect x="14" y="78" width="22" height="46" rx="8" fill="var(--tin2)"/><rect x="184" y="78" width="22" height="46" rx="8" fill="var(--tin2)"/>
+      <rect x="30" y="34" width="160" height="132" rx="28" fill="var(--tin)" stroke="var(--tin2)" stroke-width="4"/>
+      <g fill="var(--tin2)"><circle cx="48" cy="52" r="3.5"/><circle cx="172" cy="52" r="3.5"/><circle cx="48" cy="148" r="3.5"/><circle cx="172" cy="148" r="3.5"/></g>
+      <circle cx="78" cy="86" r="25" fill="#0c2530" stroke="var(--tin2)" stroke-width="5"/><circle cx="142" cy="86" r="25" fill="#0c2530" stroke="var(--tin2)" stroke-width="5"/>
+      <g id="eyes" fill="#2dd4b0"><circle cx="78" cy="86" r="11"/><circle cx="142" cy="86" r="11"/><g fill="#eafff9"><circle cx="82" cy="82" r="3.5"/><circle cx="146" cy="82" r="3.5"/></g></g>
+      <g id="mouth" fill="#0c2530"><rect x="74" y="126" width="9" height="22" rx="3"/><rect x="90" y="126" width="9" height="22" rx="3"/><rect x="106" y="126" width="9" height="22" rx="3"/><rect x="122" y="126" width="9" height="22" rx="3"/><rect x="138" y="126" width="9" height="22" rx="3"/></g>
+    </g>
+  </svg>
+  <p id="say" aria-live="polite"></p>
+  <div class="table">
+    <div class="hand" id="you"><div class="slot"></div>You</div>
+    <div id="score" aria-label="Score">0 – 0</div>
+    <div class="hand" id="it"><div class="slot"></div>Bot</div>
+  </div>
+  <div class="pick" id="pick">
+    <button data-m="0"><svg aria-hidden="true"><use href="#i0"/></svg>Rock</button>
+    <button data-m="1"><svg aria-hidden="true"><use href="#i1"/></svg>Paper</button>
+    <button data-m="2"><svg aria-hidden="true"><use href="#i2"/></svg>Scissors</button>
+  </div>
+  <div id="end" hidden><h2></h2><p></p><button id="again">Play again</button></div>
+  <div class="meter"><span id="read">How well it reads you</span><div><i></i><b title="Pure luck: 33%"></b></div></div>
+  <a class="back" href="https://github.com/Ragghull">Back to Raghul’s profile</a>
+</main>
+<script type="module">
+import { Bot, MOVES, beats } from './bot.js';
+const $ = (s) => document.querySelector(s), TARGET = 7;
+let bot = new Bot(), you = 0, it = 0, last = '';
+const any = (a) => { const o = a.filter((x) => x !== last); return (last = o[Math.floor(Math.random() * o.length)]); };
+const icon = (n) => `<svg aria-hidden="true"><use href="#i${n}"/></svg>`;
+const say = (t) => { $('#say').textContent = t; };
+const pulse = (el, ...c) => { el.classList.remove('win', 'lose', 'talk', 'pop'); void el.getBoundingClientRect(); el.classList.add(...c); };
+function draw(r) {
+  $('#score').textContent = `${you} – ${it}`;
+  $('#you .slot').innerHTML = icon(r ? r.you : 3); $('#it .slot').innerHTML = icon(r ? r.bot : 3);
+  const w = r && beats(r.you, r.bot), l = r && beats(r.bot, r.you);
+  for (const [id, a, b] of [['#you', w, l], ['#it', l, w]]) { const e = $(id); e.classList.toggle('won', !!a); e.classList.toggle('lost', !!b); if (r) pulse(e, 'pop'); }
+  const ready = bot.calls >= 3, p = ready ? Math.round((bot.reads / bot.calls) * 100) : 0;
+  $('#read').textContent = ready ? `It guessed your move ${p}% of the time. Pure luck is 33%.` : 'How well it reads you: still studying…';
+  $('.meter i').style.width = p + '%';
+}
+function play(m) {
+  if (!$('#end').hidden) return;
+  const r = bot.play(m), w = beats(r.you, r.bot), l = beats(r.bot, r.you), knew = r.guess === m, name = MOVES[m];
+  if (w) you++; if (l) it++;
+  draw(r); pulse($('#bot'), 'talk', ...(l ? ['win'] : w ? ['lose'] : []));
+  $('#lamp').style.fill = l ? 'var(--jade)' : w ? 'var(--coral)' : 'var(--gold)';
+  say(l && knew ? any([`I knew you’d pick ${name}.`, `${name[0].toUpperCase() + name.slice(1)} again? I was counting on it.`, 'You have a pattern. I like patterns.', 'I saw that one coming.'])
+    : l ? any(['Lucky guess. I’ll take it.', 'Honestly? That was chance.', 'I’m still learning you, and I’m winning.'])
+    : w ? any(['Hm. I did not expect that.', 'Interesting. Noted.', 'You’re harder to read than most.', 'Fine. I’m adjusting.'])
+    : any(['Same mind, same move.', 'A draw. Are you reading me?', 'Great minds. One of them is tin.']));
+  if (you === TARGET || it === TARGET) {
+    $('#pick').hidden = true; $('#end').hidden = false;
+    $('#end h2').textContent = you === TARGET ? 'You’re unreadable.' : 'The bot read you.';
+    $('#end p').textContent = bot.habit();
+    say(you === TARGET ? 'Rematch. I remember everything now.' : 'Want to try being someone else?');
+    $('#again').focus({ preventScroll: true });
+  }
+}
+// A rematch keeps what the bot has learned about you.
+$('#again').onclick = () => { you = it = 0; $('#end').hidden = true; $('#pick').hidden = false; $('#lamp').style.fill = ''; draw(); say('My move is locked in. Yours?'); };
+$('#pick').onclick = (e) => { const b = e.target.closest('button'); if (b) play(Number(b.dataset.m)); };
+addEventListener('keydown', (e) => { const m = 'rps'.indexOf(e.key.toLowerCase()); if (m >= 0 && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) play(m); });
+addEventListener('pointermove', (e) => { const b = $('#bot').getBoundingClientRect(), x = e.clientX - b.x - b.width / 2, y = e.clientY - b.y - b.height / 2, d = Math.hypot(x, y) || 1, k = Math.min(9, d / 18); $('#eyes').style.transform = `translate(${(x / d) * k}px,${(y / d) * k}px)`; });
+draw(); say('I’ve already locked in my move. What’s yours?');
+// Arriving from a README button plays that move straight away.
+const first = MOVES.indexOf(location.hash.slice(1));
+if (first >= 0) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => play(first), 700); }
+</script>
+</body>
+</html>

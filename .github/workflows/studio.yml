@@ -1,34 +1,22 @@
 name: Studio
 on:
-  issues:
-    types: [opened]
   schedule:
-    - cron: '30 0 * * *' # 06:00 in Coimbatore: refresh the year in notes
+    - cron: '30 0 * * *' # 06:00 in Coimbatore: refresh the year of signals
   workflow_dispatch:
 
 permissions:
   contents: write
-  issues: write
-
-concurrency:
-  group: studio
 
 jobs:
-  play:
-    if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'drop:')
+  refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      GITHUB_TOKEN: ${{ github.token }}
       PROFILE_USER: ${{ github.repository_owner }}
     steps:
       - uses: actions/checkout@v4
       - name: Refresh contributions
-        if: github.event_name != 'issues'
         run: node studio/contributions.mjs
-        continue-on-error: true
-      - name: Play the waiting moves
-        run: node studio/play.mjs collect
       - name: Redraw and save
         run: |
           node studio/render.mjs
@@ -40,5 +28,3 @@ jobs:
             git pull --rebase
             git push
           fi
-      - name: Reply to the players
-        run: node studio/play.mjs close
